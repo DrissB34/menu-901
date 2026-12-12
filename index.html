@@ -275,7 +275,7 @@ const PLATS = {};
 CATS.forEach(c => (c.items || []).forEach(([nom, prix, desc, id], k) => { PLATS[id] = { nom, prix, desc, cat: c, k }; }));
 
 /* Photos des plats fournies, posées sur le fond de studio. Les autres plats sont photographiés depuis leur modèle 3D. */
-const PHOTOS = { classic: 'photos/classic.jpg', twin: 'photos/twin.jpg', cesar: 'photos/cesar.jpg', burrata: 'photos/burrata.jpg', 'w-chicken': 'photos/w-chicken.jpg' };
+const PHOTOS = Object.fromEntries(['cesar','burrata','w-bacon','w-chicken','w-saumon','classic','honey','twin','bananachoc','tropical','berry','golden','kinderella','dubai','cookies','carrot'].map(id => [id, 'photos/' + id + '.jpg']));
 
 const euro = n => n.toFixed(2).replace('.', ',') + ' €';
 const prixTexte = n => n == null ? '<span class="attente">Prix à confirmer</span>' : euro(n);
@@ -318,7 +318,7 @@ function projeter(c) {
       </div>
     </article>`).join('') + (suivante ? `
     <article class="diapo suite" aria-label="Catégorie suivante : ${suivante.nom}">
-      ${suivante.items ? `<div class="visuel"><img alt="" data-plat="${suivante.items[0][3]}"></div>` : '<div class="visuel"></div>'}
+      <div class="visuel"></div>
       <div class="texte">
         <p class="sur">À suivre</p>
         <h2>${suivante.titre}</h2>

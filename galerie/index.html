@@ -283,7 +283,7 @@ const PLATS = {};
 CATS.forEach(c => (c.items || []).forEach(([nom, prix, desc, id], k) => { PLATS[id] = { nom, prix, desc, cat: c, k }; }));
 
 /* Photos des plats fournies, posées sur le fond de studio. Les autres plats sont photographiés depuis leur modèle 3D. */
-const PHOTOS = { classic: 'photos/classic.jpg', twin: 'photos/twin.jpg', cesar: 'photos/cesar.jpg', burrata: 'photos/burrata.jpg', 'w-chicken': 'photos/w-chicken.jpg' };
+const PHOTOS = Object.fromEntries(['cesar','burrata','w-bacon','w-chicken','w-saumon','classic','honey','twin','bananachoc','tropical','berry','golden','kinderella','dubai','cookies','carrot'].map(id => [id, 'photos/' + id + '.jpg']));
 
 const euro = n => n.toFixed(2).replace('.', ',') + ' €';
 const prixTexte = n => n == null ? '<span class="attente">Prix à confirmer</span>' : euro(n);
