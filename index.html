@@ -336,6 +336,45 @@ function projeter(c) {
 }
 const hauteur = () => $('crans').firstElementChild ? $('crans').firstElementChild.offsetHeight : innerHeight;
 const adoucir = t => t * t * (3 - 2 * t);
+
+/* ---- Effets de passage d'un plat à l'autre : ?effet=rideau, glisse, volet, fondu, cube (par défaut : plongee) ---- */
+function poser(el, v, t, o) {
+  el.style.zIndex = o.z; el.style.transform = o.el || ''; el.style.transformOrigin = o.or || ''; el.style.clipPath = o.clip || '';
+  el.style.background = o.fond ? 'var(--nuit)' : ''; el.style.opacity = o.op ?? 1;
+  v.style.transform = o.v || ''; v.style.opacity = 1; v.style.filter = o.filtre || '';
+  t.style.transform = o.t || ''; t.style.opacity = o.top ?? 1;
+}
+const EFFETS = {
+  /* le plat suivant monte et recouvre le précédent, qui s'assombrit */
+  rideau: (el, v, t, d) => d <= 0
+    ? poser(el, v, t, { z: 2, fond: 1, el: `translateY(${-d * 100}%)` })
+    : poser(el, v, t, { z: 1, v: `scale(${1 - .1 * d})`, filtre: `brightness(${1 - .7 * d})`, top: Math.max(0, 1 - 2 * d) }),
+  /* les plats défilent de droite à gauche */
+  glisse: (el, v, t, d) => d <= 0
+    ? poser(el, v, t, { z: 2, fond: 1, el: `translateX(${-d * 100}%)` })
+    : poser(el, v, t, { z: 1, el: `translateX(${-d * 35}%)`, filtre: `brightness(${1 - .6 * d})`, top: Math.max(0, 1 - 2 * d) }),
+  /* le plat suivant se dévoile de bas en haut */
+  volet: (el, v, t, d) => d <= 0
+    ? poser(el, v, t, { z: 2, fond: 1, clip: `inset(${-d * 100}% 0 0 0)`, v: `scale(${1 - .15 * d})` })
+    : poser(el, v, t, { z: 1, v: `scale(${1 - .06 * d})`, filtre: `brightness(${1 - .5 * d})` }),
+  /* fondu enchaîné avec un lent zoom, comme au cinéma */
+  fondu: (el, v, t, d) => {
+    const e = adoucir(1 + Math.min(d, 0));
+    return d <= 0
+      ? poser(el, v, t, { z: 2, op: e, v: `scale(${1.12 - .12 * e})`, t: `translateY(${30 * (1 - e)}px)` })
+      : poser(el, v, t, { z: 1, op: 1 - d, v: `scale(${1 + .08 * d})`, top: Math.max(0, 1 - 2 * d) });
+  },
+  /* les plats tournent comme les faces d'un cube */
+  cube: (el, v, t, d) => d <= 0
+    ? poser(el, v, t, { z: 2, fond: 1, or: '50% 0%', el: `translateY(${-d * 100}%) rotateX(${d * 90}deg)` })
+    : poser(el, v, t, { z: 1, fond: 1, or: '50% 100%', el: `translateY(${-d * 100}%) rotateX(${d * 90}deg)` })
+};
+const EFFET = EFFETS[new URLSearchParams(location.search).get('effet')] ? new URLSearchParams(location.search).get('effet') : 'plongee';
+if (EFFET === 'cube') $('diapos').style.perspective = '1400px';
+/* vérification : ?arret=0.5 fige la page au milieu du passage entre deux plats */
+const ARRET = parseFloat(new URLSearchParams(location.search).get('arret'));
+if (ARRET >= 0) setTimeout(() => { document.documentElement.classList.remove('cine'); document.documentElement.style.scrollSnapType = 'none'; scrollTo(0, ARRET * hauteur()); animer(); }, 2500);
+
 function animer() {
   enCours = false;
   if (!diapos.length) return;
@@ -345,6 +384,7 @@ function animer() {
     if (Math.abs(d) >= 1) { el.style.visibility = 'hidden'; return; }
     el.style.visibility = 'visible';
     if (calme) { el.style.opacity = 1 - Math.abs(d); return; }
+    if (EFFET !== 'plongee') { EFFETS[EFFET](el, v, t, d); return; }
     if (d <= 0) {
       /* le plat suivant surgit de la profondeur */
       const e = adoucir(1 + d);
