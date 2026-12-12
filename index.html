@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu Le 901</title>
+<meta name="claude:search" content="Menu digital du restaurant Le 901 pour smartphone, façon site internet : une barre de catégories en haut (salades, waffles, burgers, brioches et gaufres, desserts, boissons, suppléments) et un plat par écran, avec sa photo en grand et son descriptif dessous. En faisant défiler, on plonge dans le plat pour faire apparaître le suivant, comme au cinéma. Chaque plat s'ouvre aussi en 3D à faire tourner au doigt. Fond vert profond, crème et laiton. Carte de restaurant premium, menu QR code ou NFC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,400;1,6..96,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+/* Idée de mise en page : un film. Barre de catégories en haut comme un site ; un plat par écran sur fond de studio vert nuit ; en défilant, on plonge dans le plat et le suivant surgit de la profondeur. */
+:root {
+  color-scheme: dark;
+  --fond: #f3ecdc;
+  --papier: #fbf7ee;
+  --vert: #1f4532;
+  --nuit: #0f241a;
+  --laiton: #8a6a35;
+  --laiton-clair: #c8a86b;
+  --encre: #1a221e;
+  --encre-douce: #56605a;
+  --clair: #f3ecdc;
+  --clair-doux: rgba(243, 236, 220, .78);
+  --trait: #d8ceb4;
+  --alerte: #8a4b12;
+  --alerte-clair: #f3e3c8;
+  --titre: "Bodoni Moda", "Didot", Georgia, serif;
+  --texte: "Jost", "Segoe UI", system-ui, sans-serif;
+  --haut: 112px;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --studio: radial-gradient(ellipse 85% 60% at 50% 34%, #2f5a44 0%, #1a3b2b 50%, #0c1f16 100%);
+}
+* { box-sizing: border-box; }
+html { background: var(--nuit); scroll-padding-top: var(--haut); }
+html.cine { scroll-snap-type: y mandatory; }
+body { margin: 0; min-height: 100%; background: var(--nuit); color: var(--clair); font-family: var(--texte); font-size: 17px; line-height: 1.5; -webkit-text-size-adjust: 100%; overflow-x: hidden; padding-top: var(--haut); }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--laiton-clair); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* En-tête fixe : nom du restaurant puis catégories */
+.entete { position: fixed; z-index: 30; top: 0; left: 0; right: 0; background: color-mix(in srgb, var(--nuit) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(200, 168, 107, .22); }
+.entete > div { max-width: 640px; margin: 0 auto; }
+.barre { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.barre .nom { font-family: var(--titre); font-weight: 700; font-size: 22px; letter-spacing: .06em; }
+.barre .nom em { font-weight: 400; color: var(--laiton-clair); }
+.barre .lieu { margin-left: auto; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--laiton-clair); }
+.retour { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(243, 236, 220, .3); background: transparent; display: grid; place-items: center; flex: none; }
+.retour svg { width: 22px; height: 22px; }
+.cats { display: flex; gap: 4px; overflow-x: auto; padding: 0 12px 10px; scrollbar-width: none; scroll-snap-type: x proximity; }
+.cats::-webkit-scrollbar { display: none; }
+.cats a { flex: none; scroll-snap-align: center; min-height: 42px; display: grid; place-items: center; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 500; letter-spacing: .06em; color: var(--clair-doux); white-space: nowrap; }
+.cats a[aria-current="page"] { background: var(--clair); color: var(--nuit); font-weight: 600; }
+
+/* La salle de projection : les plats empilés, animés selon le défilement */
+.projection { position: fixed; z-index: 1; top: var(--haut); bottom: 0; left: 50%; width: min(640px, 100%); transform: translateX(-50%); overflow: hidden; background: var(--studio); }
+.projection::before { content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none; background: var(--grain), radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, .45) 100%); }
+.diapo { position: absolute; inset: 0; visibility: hidden; }
+.visuel { position: absolute; left: 50%; top: 2%; width: min(92%, 54svh); aspect-ratio: 1; margin-left: calc(min(92%, 54svh) / -2); transform-origin: 50% 55%; will-change: transform, opacity; }
+.visuel img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); opacity: 0; transition: opacity .8s ease; }
+.visuel img.pret { opacity: 1; }
+.texte { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 20px 58px; display: flex; flex-direction: column; gap: 8px; will-change: transform, opacity; }
+.texte::before { content: ""; position: absolute; z-index: -1; inset: -60px 0 0; background: linear-gradient(180deg, transparent, rgba(12, 31, 22, .88) 34%, rgba(12, 31, 22, .96)); }
+.sur { font-size: 12px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--laiton-clair); }
+.texte h2 { font-family: var(--titre); font-weight: 500; font-style: italic; font-size: clamp(32px, 9vw, 42px); line-height: 1.02; text-wrap: balance; }
+.texte .prix-l { font-family: var(--titre); font-weight: 700; font-size: 22px; font-variant-numeric: tabular-nums; }
+.texte .compo { font-size: 17px; color: var(--clair-doux); max-width: 46ch; }
+.texte .note-cat { font-size: 15px; color: var(--laiton-clair); }
+.actions { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.btn { min-height: 48px; display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; border-radius: 999px; background: var(--clair); color: var(--nuit); font-weight: 600; font-size: 16px; }
+.btn.secondaire { background: transparent; color: var(--clair); border: 1px solid rgba(243, 236, 220, .4); }
+.btn svg { width: 20px; height: 20px; }
+.attente { display: inline-block; font-family: var(--texte); font-size: 14px; font-weight: 500; color: var(--alerte); background: var(--alerte-clair); padding: 2px 10px; border-radius: 999px; }
+.suite .visuel { opacity: .35; }
+.suite .texte h2 { font-size: clamp(38px, 11vw, 52px); }
+.indice { position: absolute; z-index: 21; left: 50%; bottom: 8px; transform: translateX(-50%); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--clair-doux); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; transition: opacity .4s; }
+.indice svg { width: 18px; height: 18px; animation: flotte 1.8s ease-in-out infinite; }
+@keyframes flotte { 50% { transform: translateY(5px); } }
+.points { position: absolute; z-index: 21; right: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; }
+.points button { width: 24px; height: 24px; border: 0; padding: 0; background: transparent; display: grid; place-items: center; }
+.points button::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(243, 236, 220, .35); transition: all .3s; }
+.points button[aria-current="true"]::after { height: 18px; border-radius: 3px; background: var(--laiton-clair); }
+.cran { height: calc(100svh - var(--haut)); scroll-snap-align: start; scroll-snap-stop: always; }
+
+/* Pages en liste : boissons, suppléments */
+.liste-page { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; padding: 28px 16px 60px; display: flex; flex-direction: column; gap: 30px; background: var(--nuit) var(--grain); min-height: calc(100svh - var(--haut)); }
+.liste-page h1 { font-family: var(--titre); font-weight: 500; font-size: 46px; line-height: 1; }
+.liste-page h1 em { color: var(--laiton-clair); font-weight: 400; }
+.groupe { display: flex; flex-direction: column; gap: 4px; }
+.groupe h2 { font-size: 13px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--laiton-clair); padding-bottom: 8px; border-bottom: 1px solid rgba(200, 168, 107, .4); }
+.tarif { padding: 12px 0; border-bottom: 1px solid rgba(243, 236, 220, .1); display: flex; flex-direction: column; gap: 2px; }
+.tarif .l { display: flex; align-items: baseline; gap: 10px; }
+.tarif h3 { font-family: var(--titre); font-style: italic; font-weight: 500; font-size: 21px; }
+.tarif .pts { flex: 1; min-width: 10px; border-bottom: 1px dotted rgba(200, 168, 107, .55); transform: translateY(-5px); }
+.tarif .prix { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tarif p { font-size: 16px; color: var(--clair-doux); }
+.avis { font-size: 16px; color: var(--clair-doux); border-top: 1px solid rgba(200, 168, 107, .4); padding-top: 14px; }
+
+/* Fiche d'un plat */
+#detail { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; background: var(--fond); color: var(--encre); min-height: calc(100svh - var(--haut)); }
+.scene { position: relative; height: 50svh; min-height: 300px; max-height: 520px; overflow: hidden; background: var(--studio); }
+.scene::after { content: ""; position: absolute; inset: 0; background: var(--grain); pointer-events: none; z-index: 1; }
+.scene canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; z-index: 1; }
+.photo-fiche { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.mode { position: absolute; z-index: 5; left: 12px; top: 12px; display: flex; padding: 3px; border-radius: 999px; background: rgba(15, 36, 26, .6); border: 1px solid rgba(200, 168, 107, .45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.mode button { min-height: 38px; min-width: 70px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--clair); font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.mode button[aria-pressed="true"] { background: var(--clair); color: var(--nuit); }
+.scene.en-photo .astuce, .scene.en-photo .outils, .scene.en-photo .etiquettes { display: none; }
+.astuce { position: absolute; z-index: 3; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); font-size: 15px; text-align: center; color: var(--clair); background: rgba(15, 36, 26, .6); border: 1px solid rgba(200, 168, 107, .4); padding: 6px 14px; border-radius: 999px; pointer-events: none; transition: opacity .5s; }
+.astuce.vue { opacity: 0; }
+.outils { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 4; }
+.outil { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(200, 168, 107, .45); background: rgba(15, 36, 26, .55); color: var(--clair); display: grid; place-items: center; }
+.outil svg { width: 22px; height: 22px; }
+.outil[aria-pressed="true"] { background: var(--clair); border-color: var(--clair); color: var(--nuit); }
+.etiquettes { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.etiquettes span { position: absolute; transform: translateY(-50%); font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--nuit); background: rgba(251, 247, 238, .92); padding: 4px 10px; border-radius: 999px; max-width: 42%; opacity: 0; }
+.etiquettes .gauche { left: 10px; }
+.etiquettes .droite { right: 64px; text-align: right; }
+.chargement { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; color: var(--clair-doux); font-size: 16px; padding: 24px; text-align: center; }
+.scene.plein { position: fixed; inset: 0; z-index: 40; height: auto; max-height: none; }
+body.fige { overflow: hidden; }
+.fiche { padding: 24px 18px 40px; display: flex; flex-direction: column; gap: 22px; }
+.fiche .sur { color: var(--laiton); }
+.fiche .titre { display: flex; flex-direction: column; gap: 8px; }
+.fiche h1 { font-family: var(--titre); font-weight: 500; font-style: italic; font-size: 36px; line-height: 1.05; color: var(--vert); text-wrap: balance; }
+.fiche .ligne { display: flex; align-items: baseline; gap: 10px; }
+.fiche .ligne .prix { font-size: 24px; font-family: var(--titre); font-weight: 700; }
+.fiche .ligne small { font-size: 14px; color: var(--encre-douce); }
+.fiche .desc { font-size: 18px; }
+.eclate { min-height: 56px; border-radius: 999px; border: 1px solid var(--vert); background: var(--vert); color: var(--papier); font-weight: 600; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.eclate[aria-pressed="true"] { background: var(--papier); color: var(--vert); }
+.eclate svg { width: 22px; height: 22px; }
+.bloc { display: flex; flex-direction: column; gap: 6px; }
+.bloc h2 { font-size: 13px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--laiton); padding-bottom: 4px; border-bottom: 1px solid var(--laiton-clair); }
+.ingredients { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
+.ingredients li { font-size: 16px; background: var(--papier); border: 1px solid var(--trait); border-radius: 999px; padding: 6px 14px; }
+.supp li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--trait); }
+.supp li:last-child { border-bottom: 0; }
+.supp .prix { font-weight: 600; font-variant-numeric: tabular-nums; }
+.note { font-size: 16px; color: var(--encre-douce); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header class="entete"><div>
+  <div class="barre">
+    <button class="retour" id="retour" type="button" aria-label="Retour au menu" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <span class="nom">Le <em>901</em></span>
+    <span class="lieu">Montpellier</span>
+  </div>
+  <nav class="cats" id="cats" aria-label="Catégories du menu"></nav>
+</div></header>
+
+<div class="projection" id="projection" hidden>
+  <div id="diapos"></div>
+  <p class="indice" id="indice"><span>Faites défiler</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></p>
+  <div class="points" id="points" aria-label="Plats de la catégorie"></div>
+</div>
+<main id="crans"></main>
+<main id="liste" class="liste-page" hidden></main>
+
+<main id="detail" hidden>
+  <div class="scene" id="scene" role="img" aria-label="Plat du menu, en photo ou en 3D">
+    <img class="photo-fiche" id="f-photo" alt="" hidden>
+    <div class="mode" id="mode" hidden><button type="button" id="m-photo" aria-pressed="true">Photo</button><button type="button" id="m-3d" aria-pressed="false">3D</button></div>
+    <p class="chargement" id="chargement">Préparation du plat en 3D…</p>
+    <div class="etiquettes" id="etiquettes" aria-hidden="true"></div>
+    <p class="astuce" id="astuce">Faites glisser pour découvrir le plat à 360°</p>
+    <div class="outils">
+      <button class="outil" id="plein" type="button" aria-label="Afficher en plein écran" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button class="outil" id="tourne" type="button" aria-label="Rotation automatique" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+      </button>
+      <button class="outil" id="recentre" type="button" aria-label="Remettre le plat à sa position de départ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="fiche">
+    <div class="titre">
+      <p class="sur" id="f-rub"></p>
+      <h1 id="f-nom"></h1>
+      <p class="ligne" id="f-prix"></p>
+    </div>
+    <p class="desc" id="f-desc"></p>
+    <button class="eclate" id="eclate" type="button" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M6 10h12M4 15h16M6 20h12"/></svg>
+      <span>Découvrir les ingrédients</span>
+    </button>
+    <section class="bloc"><h2>Ingrédients</h2><ul class="ingredients" id="f-ing"></ul></section>
+    <section class="bloc"><h2>Allergènes</h2><p class="note">La liste par plat sera ajoutée dès réception des informations du restaurant. En attendant, demandez à l'équipe.</p></section>
+    <section class="bloc" id="b-supp"><h2>Suppléments</h2><ul class="supp" id="f-supp"></ul></section>
+    <p class="note" id="f-note3d">Visuel 3D composé d'après la recette : la présentation dans l'assiette peut varier.</p>
+  </div>
+</main>
+
+<script type="module">
+import { creerVisionneuse, photographier } from './plats3d.js';
+
+/* ---- La carte du 901, dans l'ordre de la carte papier ----
+   [nom, prix, composition, plat 3D]. Prix null = illisible sur la photo de la carte, à confirmer avec le restaurant. */
+const SUPP_SALE = [['Œuf', 1.5], ['Saumon', null], ['Poulet croustillant', null], ['Avocat', 2], ['Bacon', 3.5], ['Frites', 3], ['Galette de pomme de terre', 2.5]];
+const SUPP_SUCRE = [['Chantilly maison', 1], ['M&M\'s', 1], ['Kinder Bueno ou Nutella', 1.5], ['Coulis framboise ou mangue', 1], ['Sirop d\'érable', 1], ['Éclats de spéculoos', 1], ['Caramel beurre salé', 1.5], ['Boule de glace', 2]];
+const CATS = [
+  { id: 'salades', nom: 'Salades', titre: 'Salades repas', supp: SUPP_SALE, items: [
+    ['César', 13.9, 'Jeunes pousses, poulet croustillant, copeaux de parmesan, tomates cerises, croûtons de pain, oignons rouges, sauce César et velours de balsamique.', 'cesar'],
+    ['Cévenole', 14.9, 'Jeunes pousses, toast de chèvre chaud, miel, jambon de bœuf séché, tomates cerises, oignons rouges, noix, vinaigrette maison.', 'cevenole'],
+    ['Burrata', 15.9, 'Roquette, tomates cerises, burrata, jambon de bœuf séché, pesto, huile de basilic, pignons de pin.', 'burrata']
+  ]},
+  { id: 'waffles', nom: 'Waffles', titre: 'Waffle, la gaufre salée', supp: SUPP_SALE, items: [
+    ['Bacon Waffle', 12.9, 'Gaufre maison, jeunes pousses, avocat tranché, œuf au plat, graines, tomates cerises, bacon de bœuf.', 'w-bacon'],
+    ['Crispy Chicken Waffle', 12.9, 'Gaufre maison, jeunes pousses, avocat tranché, œuf au plat, graines, tomates cerises, poulet croustillant.', 'w-chicken'],
+    ['Smoked Salmon Waffle', 14.9, 'Gaufre maison, jeunes pousses, avocat tranché, œuf au plat, graines, tomates cerises, saumon fumé.', 'w-saumon']
+  ]},
+  { id: 'burgers', nom: 'Burgers', titre: 'Burgers', note: 'Existe en version végé. Servi avec frites maison et salade.', supp: SUPP_SALE, items: [
+    ['Le Classic', 13.9, 'Pain boulanger, steak du boucher (120 g), cheddar, oignons frits, salade, tomates, cornichons, sauce pickles maison.', 'classic'],
+    ['Le Honey Chicken', 15.9, 'Pain boulanger, poulet croustillant, chèvre, miel, roquette, confit d\'oignons, sauce moutarde-miel maison.', 'honey'],
+    ['Le Twin Beef', null, 'Pain boulanger, double steak du boucher (2 × 120 g), cheddar, oignons frits, salade, tomate, cornichons, jambon de bœuf, sauce pickles maison.', 'twin']
+  ]},
+  { id: 'douceurs', nom: 'Brioches & gaufres', titre: 'Brioche perdue ou gaufre maison', note: 'Au choix sur brioche perdue ou sur gaufre maison.', supp: SUPP_SUCRE, items: [
+    ['Bananachoc', 9.9, 'Rondelles de banane, Nutella, noisettes torréfiées, pépites de chocolat, chantilly vanille maison.', 'bananachoc'],
+    ['Tropical Dream', 9.9, 'Morceaux de mangue, fruit de la passion, copeaux de coco, coulis de mangue, chantilly vanille maison.', 'tropical'],
+    ['Berry', 9.9, 'Framboises, groseilles, pistaches concassées, coulis de framboise, chantilly vanille maison.', 'berry'],
+    ['Golden Caramel', 9.9, 'Pommes caramélisées, amandes effilées torréfiées, caramel beurre salé maison, chantilly vanille maison.', 'golden'],
+    ['Kinderella', 9.9, 'Nutella, crème de noisette, Kinder Bueno, pralin, chantilly vanille maison.', 'kinderella'],
+    ['Chocolat Dubaï', 9.9, 'Crème de pistache, kadaïfs, coulis de chocolat au lait, éclats de pistache, chantilly vanille maison.', 'dubai']
+  ]},
+  { id: 'vitrine', nom: 'Desserts', titre: 'Desserts en vitrine', note: 'Selon la disponibilité du jour en vitrine.', supp: SUPP_SUCRE, items: [
+    ['Cookies', 4, 'Caramel beurre salé maison et noix de pécan, ou beurre de cacahuète et M&M\'s. Autres parfums en vitrine.', 'cookies'],
+    ['Red Velvet', 5, 'Chocolat et cream cheese.', 'redvelvet'],
+    ['Cake citron pavot', null, 'Citron, pavot.', 'citron'],
+    ['Carrot cake', null, 'Carottes, épices et cream cheese.', 'carrot'],
+    ['Brownie', 4, 'Chocolat noir, noix.', 'brownie']
+  ]},
+  { id: 'boissons', nom: 'Boissons', titre: 'Les <em>boissons</em>', groupes: [
+    { nom: 'Cafés', items: [
+      ['Espresso', 1.8, 'Un shot de café pur, riche et intense.'],
+      ['Double espresso', 3.2, 'Un double espresso puissant, riche et corsé.'],
+      ['Americano', 1.8, 'Un espresso doux allongé à l\'eau chaude.'],
+      ['Noisette', 2, 'Un espresso teinté avec un peu de lait doux.'],
+      ['Latte macchiato', 4, 'Espresso et lait chaud mousseux, sous une légère couche de mousse.'],
+      ['Latte macchiato aromatisé', 4.3, 'Au choix : noisette, vanille, spéculoos, caramel ou popcorn.'],
+      ['Cappuccino', 3.8, 'Parts égales d\'espresso, de lait chaud et de mousse.'],
+      ['Café au lait', 3.8, 'Un espresso allongé mélangé à du lait chaud.']
+    ]},
+    { nom: 'Sans café', items: [
+      ['Chocolat chaud', 3.5, 'Un chocolat chaud riche et crémeux.'],
+      ['Chai latte', 4.2, 'Un mélange d\'épices et de lait chaud.'],
+      ['The Kusmi Tea', 3.5, 'Thé vert à la menthe, quatre fruits rouges, vert jasmin, Ceylan OP, Earl Grey ou English Breakfast.']
+    ]},
+    { nom: 'Sodas et jus', items: [
+      ['Jus', 3, 'Pomme, ananas, orange ou fraise.'], ['Tourtel', 3, 'Citron ou framboise.'], ['Limonade bio', null, 'Gingembre ou citron vert.'],
+      ['Soda', null, 'Coca-Cola et autres sodas.'], ['Boisson aux fruits', null, 'Fuze Tea pêche, Oasis.'], ['San Pellegrino', 2, '']
+    ]}
+  ]},
+  { id: 'supplements', nom: 'Suppléments', titre: 'Les <em>suppléments</em>', groupes: [
+    { nom: 'Côté salé', items: SUPP_SALE }, { nom: 'Côté sucré', items: SUPP_SUCRE }
+  ]}
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+const PLATS = {};
+CATS.forEach(c => (c.items || []).forEach(([nom, prix, desc, id], k) => { PLATS[id] = { nom, prix, desc, cat: c, k }; }));
+
+/* Photos des plats fournies, posées sur le fond de studio. Les autres plats sont photographiés depuis leur modèle 3D. */
+const PHOTOS = { classic: 'photos/classic.jpg', twin: 'photos/twin.jpg', cesar: 'photos/cesar.jpg', burrata: 'photos/burrata.jpg', 'w-chicken': 'photos/w-chicken.jpg' };
+
+const euro = n => n.toFixed(2).replace('.', ',') + ' €';
+const prixTexte = n => n == null ? '<span class="attente">Prix à confirmer</span>' : euro(n);
+const $ = id => document.getElementById(id);
+const deux = n => String(n).padStart(2, '0');
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CUBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>';
+
+$('cats').innerHTML = CATS.map(c => `<a href="#${c.id}" data-cat="${c.id}">${c.nom}</a>`).join('');
+
+/* ---- Photos tirées des modèles 3D, une à la fois ---- */
+const cache = new Map();
+let file = Promise.resolve();
+function photo3d(id) {
+  if (!cache.has(id)) cache.set(id, file = file.then(() => new Promise(ok => setTimeout(ok, 30))).then(() => photographier(id, 640, 640, 1)).catch(() => null));
+  return cache.get(id);
+}
+function developper(img) {
+  const id = img.dataset.plat;
+  if (PHOTOS[id]) { img.onload = () => img.classList.add('pret'); img.src = PHOTOS[id]; return; }
+  photo3d(id).then(url => { if (url) { img.onload = () => img.classList.add('pret'); img.src = url; } });
+}
+
+/* ---- Une catégorie : un plat par écran ---- */
+let diapos = [], catCourante = null, enCours = false;
+function projeter(c) {
+  catCourante = c;
+  const suivante = CATS[CATS.indexOf(c) + 1];
+  const n = c.items.length;
+  const html = c.items.map(([nom, prix, desc, id], k) => `
+    <article class="diapo" aria-label="${nom}">
+      <div class="visuel"><img alt="${nom}" data-plat="${id}"></div>
+      <div class="texte">
+        <p class="sur">${c.titre} · ${deux(k + 1)} / ${deux(n)}</p>
+        <h2>${nom}</h2>
+        <p class="prix-l">${prixTexte(prix)}</p>
+        <p class="compo">${desc}</p>
+        ${k === 0 && c.note ? `<p class="note-cat">${c.note}</p>` : ''}
+        <div class="actions"><a class="btn" href="#${id}" data-vue="3d">${CUBE}Voir en 3D</a><a class="btn secondaire" href="#${id}">Détails du plat</a></div>
+      </div>
+    </article>`).join('') + (suivante ? `
+    <article class="diapo suite" aria-label="Catégorie suivante : ${suivante.nom}">
+      ${suivante.items ? `<div class="visuel"><img alt="" data-plat="${suivante.items[0][3]}"></div>` : '<div class="visuel"></div>'}
+      <div class="texte">
+        <p class="sur">À suivre</p>
+        <h2>${suivante.titre}</h2>
+        <div class="actions"><a class="btn" href="#${suivante.id}">Découvrir ${suivante.nom.toLowerCase()}</a></div>
+      </div>
+    </article>` : '');
+  $('diapos').innerHTML = html;
+  diapos = [...$('diapos').children];
+  $('crans').innerHTML = diapos.map(() => '<div class="cran"></div>').join('');
+  $('points').innerHTML = diapos.map((d, k) => `<button type="button" aria-label="${d.getAttribute('aria-label')}" data-k="${k}"></button>`).join('');
+  $('diapos').querySelectorAll('img[data-plat]').forEach(developper);
+  animer();
+}
+const hauteur = () => $('crans').firstElementChild ? $('crans').firstElementChild.offsetHeight : innerHeight;
+const adoucir = t => t * t * (3 - 2 * t);
+function animer() {
+  enCours = false;
+  if (!diapos.length) return;
+  const p = Math.max(0, scrollY / hauteur());
+  diapos.forEach((el, k) => {
+    const d = p - k, v = el.firstElementChild, t = el.lastElementChild;
+    if (Math.abs(d) >= 1) { el.style.visibility = 'hidden'; return; }
+    el.style.visibility = 'visible';
+    if (calme) { el.style.opacity = 1 - Math.abs(d); return; }
+    if (d <= 0) {
+      /* le plat suivant surgit de la profondeur */
+      const e = adoucir(1 + d);
+      el.style.zIndex = 1;
+      v.style.transform = `scale(${.62 + .38 * e})`; v.style.opacity = e;
+      t.style.transform = `translateY(${-d * 60}px)`; t.style.opacity = Math.max(0, 1 + 1.8 * d);
+    } else {
+      /* on plonge dans le plat courant */
+      el.style.zIndex = 2;
+      v.style.transform = `scale(${1 + 1.6 * d * d + .25 * d})`; v.style.opacity = Math.max(0, 1 - 1.35 * d);
+      t.style.transform = `translateY(${-d * 40}px)`; t.style.opacity = Math.max(0, 1 - 2.4 * d);
+    }
+  });
+  const k = Math.round(p);
+  $('points').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', i === k));
+  $('indice').style.opacity = p > .15 ? 0 : 1;
+}
+addEventListener('scroll', () => { if (!enCours && diapos.length) { enCours = true; requestAnimationFrame(animer); } }, { passive: true });
+addEventListener('resize', animer);
+$('points').addEventListener('click', e => { const b = e.target.closest('button'); if (b) scrollTo({ top: +b.dataset.k * hauteur(), behavior: calme ? 'auto' : 'smooth' }); });
+document.addEventListener('keydown', e => {
+  if (!diapos.length || $('projection').hidden) return;
+  const k = Math.round(scrollY / hauteur());
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); scrollTo({ top: Math.min(diapos.length - 1, k + 1) * hauteur(), behavior: 'smooth' }); }
+  if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); scrollTo({ top: Math.max(0, k - 1) * hauteur(), behavior: 'smooth' }); }
+});
+
+/* ---- Pages en liste ---- */
+function lister(c) {
+  $('liste').innerHTML = `<h1>${c.titre}</h1>` + c.groupes.map(g => `<section class="groupe"><h2>${g.nom}</h2>${g.items.map(([n, p, d]) =>
+    `<div class="tarif"><div class="l"><h3>${n}</h3><span class="pts"></span><span class="prix">${prixTexte(p)}</span></div>${d ? `<p>${d}</p>` : ''}</div>`).join('')}</section>`).join('') +
+    '<p class="avis">Allergènes : la liste par plat sera ajoutée dès réception des informations du restaurant. En attendant, demandez à l\'équipe.</p>';
+}
+
+/* ---- La fiche d'un plat : photo, puis descriptif ; la 3D au choix ---- */
+let vue = null;
+function visionneuse() {
+  if (vue) return vue;
+  try { vue = creerVisionneuse($('scene'), $('etiquettes')); }
+  catch (err) { $('chargement').textContent = 'La 3D ne peut pas s\'afficher sur cet appareil. Toutes les informations du plat sont ci-dessous.'; return null; }
+  vue.surTouche(() => { $('tourne').setAttribute('aria-pressed', 'false'); $('astuce').classList.add('vue'); });
+  return vue;
+}
+function pleinEcran(oui) {
+  $('scene').classList.toggle('plein', oui);
+  document.body.classList.toggle('fige', oui);
+  $('plein').setAttribute('aria-pressed', oui);
+  $('plein').setAttribute('aria-label', oui ? 'Quitter le plein écran' : 'Afficher en plein écran');
+  /* En plein écran, le doigt fait aussi basculer le plat de haut en bas. Sinon, le glissement vertical fait défiler la page. */
+  if (vue) vue.geste(oui);
+}
+function eclater(oui) {
+  $('eclate').setAttribute('aria-pressed', oui);
+  $('eclate').querySelector('span').textContent = oui ? 'Reformer le burger' : 'Découvrir les ingrédients';
+  if (vue) vue.eclater(oui);
+  if (oui) { mode(false); $('tourne').setAttribute('aria-pressed', 'false'); $('astuce').classList.add('vue'); }
+}
+function mode(photo) {
+  photo = photo && !$('mode').hidden;
+  $('f-photo').hidden = !photo; $('scene').classList.toggle('en-photo', photo);
+  $('m-photo').setAttribute('aria-pressed', photo); $('m-3d').setAttribute('aria-pressed', !photo);
+  $('scene').setAttribute('aria-label', photo ? 'Photo du plat' : 'Plat en 3D à faire tourner avec le doigt');
+  if (vue) vue.rotation(!photo && !calme && $('tourne').getAttribute('aria-pressed') === 'true');
+}
+let voir3d = false;
+function ouvrir(id) {
+  const p = PLATS[id], ph = PHOTOS[id];
+  $('f-rub').textContent = p.cat.titre;
+  $('f-nom').textContent = p.nom;
+  $('f-prix').innerHTML = p.prix == null ? prixTexte(null) : `<span class="prix">${euro(p.prix)}</span><small>TTC</small>`;
+  $('f-desc').textContent = p.desc;
+  $('f-ing').innerHTML = p.desc.replace(/\.$/, '').split(/, | et (?=[a-zé])| ou /).map(i => `<li>${i.charAt(0).toUpperCase() + i.slice(1)}</li>`).join('');
+  $('f-supp').innerHTML = p.cat.supp.map(([n, x]) => `<li><span>${n}</span><span class="prix">${prixTexte(x)}</span></li>`).join('');
+  $('astuce').classList.remove('vue');
+  $('mode').hidden = !ph;
+  $('f-photo').alt = ph ? p.nom : '';
+  if (ph) $('f-photo').src = ph;
+  const v = visionneuse();
+  if (v) {
+    const info = v.ouvrir(id, !calme);
+    $('chargement').hidden = true;
+    $('tourne').setAttribute('aria-pressed', !calme);
+    $('eclate').hidden = !info.couches;
+  }
+  eclater(false);
+  mode(!!ph && !voir3d);
+  voir3d = false;
+}
+
+/* ---- Navigation ---- */
+let derniereCat = 'salades', positions = {};
+function route() {
+  const h = location.hash.slice(1);
+  pleinEcran(false);
+  const plat = PLATS[h], cat = CAT[h] || (!plat && CAT[derniereCat]);
+  if (catCourante && !$('projection').hidden) positions[catCourante.id] = scrollY;
+  $('retour').hidden = !plat;
+  $('detail').hidden = !plat;
+  if (plat) {
+    derniereCat = plat.cat.id;
+    $('projection').hidden = true; $('crans').hidden = true; $('liste').hidden = true;
+    document.documentElement.classList.remove('cine');
+    ouvrir(h); scrollTo(0, 0);
+  } else {
+    if (vue) vue.arreter();
+    derniereCat = cat.id;
+    const cine = !!cat.items;
+    $('projection').hidden = !cine; $('crans').hidden = !cine; $('liste').hidden = cine;
+    document.documentElement.classList.toggle('cine', cine);
+    if (cine) { if (catCourante !== cat) projeter(cat); scrollTo(0, positions[cat.id] || 0); animer(); }
+    else { diapos = []; catCourante = null; lister(cat); scrollTo(0, 0); }
+  }
+  const actif = plat ? plat.cat.id : cat.id;
+  document.querySelectorAll('#cats a').forEach(a => {
+    if (a.dataset.cat === actif) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+    else a.removeAttribute('aria-current');
+  });
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-vue="3d"]')) voir3d = true; });
+$('cats').addEventListener('click', e => { const a = e.target.closest('a'); if (a) positions[a.dataset.cat] = 0; });
+$('retour').addEventListener('click', () => { location.hash = derniereCat; });
+$('m-photo').addEventListener('click', () => mode(true));
+$('m-3d').addEventListener('click', () => mode(false));
+$('plein').addEventListener('click', () => pleinEcran(!$('scene').classList.contains('plein')));
+$('tourne').addEventListener('click', () => { if (!vue) return; const oui = !vue.tourne(); vue.rotation(oui); $('tourne').setAttribute('aria-pressed', oui); });
+$('recentre').addEventListener('click', () => { if (vue) { vue.recentrer(); eclater(false); } });
+$('eclate').addEventListener('click', () => eclater($('eclate').getAttribute('aria-pressed') !== 'true'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') pleinEcran(false); });
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
