@@ -68,6 +68,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .visuel { position: absolute; left: 50%; top: 2%; width: min(92%, 54svh); aspect-ratio: 1; margin-left: calc(min(92%, 54svh) / -2); transform-origin: 50% 55%; will-change: transform, opacity; }
 .visuel img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); opacity: 0; transition: opacity .8s ease; }
 .visuel img.pret { opacity: 1; }
+.visuel img.vraie { -webkit-mask-image: none; mask-image: none; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
 .texte { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 20px 58px; display: flex; flex-direction: column; gap: 8px; will-change: transform, opacity; }
 .texte::before { content: ""; position: absolute; z-index: -1; inset: -60px 0 0; background: linear-gradient(180deg, transparent, rgba(12, 31, 22, .88) 34%, rgba(12, 31, 22, .96)); }
 .sur { font-size: 12px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--laiton-clair); }
@@ -295,7 +296,7 @@ function photo3d(id) {
 }
 function developper(img) {
   const id = img.dataset.plat;
-  if (PHOTOS[id]) { img.onload = () => img.classList.add('pret'); img.src = PHOTOS[id]; return; }
+  if (PHOTOS[id]) { img.classList.add('vraie'); img.onload = () => img.classList.add('pret'); img.src = PHOTOS[id]; return; }
   photo3d(id).then(url => { if (url) { img.onload = () => img.classList.add('pret'); img.src = url; } });
 }
 
