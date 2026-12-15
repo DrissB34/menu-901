@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le 901 menu maquette</title>
+<meta name="claude:search" content="Maquette de menu digital pour un restaurant, pensée pour le téléphone : une fiche plat avec un lecteur 360° qu'on fait tourner du doigt, posé sur un plateau gradué. Fond vert bouteille, titres en Didone, photo réelle du plat. Ressemble à une carte de restaurant gastronomique sur mobile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c211a;--deep:#07150f;--panel:#12302550;--ink:#eeebe2;--soft:#b9c2b8;--line:#2a4a3e;--brass:#d2b47a;--light:#f7e9c6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,label.btn{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:6px}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+
+header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--deep),#07150fd9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{font:600 26px/1 "Bodoni Moda",Didot,serif;letter-spacing:.01em}
+.logo small{font:500 13px "Hanken Grotesk",sans-serif;color:var(--soft);margin-left:8px;letter-spacing:0}
+.lang{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;color:var(--soft)}
+nav.cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:10px}
+nav.cats::-webkit-scrollbar{display:none}
+nav.cats a{flex:none;min-height:40px;display:flex;align-items:center;padding:0 14px;border-radius:99px;color:var(--soft);text-decoration:none;font-size:15px}
+nav.cats a[aria-current]{background:var(--ink);color:var(--deep);font-weight:600}
+
+.stage{position:relative;margin-top:6px;background:radial-gradient(120% 70% at 50% 0%,#24493b 0%,var(--bg) 55%,var(--deep) 100%);border-radius:28px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.stage.drag{cursor:grabbing}
+.view{position:relative;aspect-ratio:1/1;display:grid;place-items:center}
+.view img{width:88%;height:88%;object-fit:cover;border-radius:50%;pointer-events:none;-webkit-user-drag:none;box-shadow:0 30px 60px -20px #000c;transition:transform .35s ease}
+.view.seq img{width:100%;height:100%;border-radius:0;box-shadow:none;object-fit:contain}
+.stage.zoom .view img{transform:scale(1.6)}
+.dial{display:block;width:100%;height:auto;margin-top:-34px;position:relative}
+.dial line{stroke:var(--soft);stroke-linecap:round}
+.dial line.on{stroke:var(--light)}
+.dial line.cur{stroke:var(--brass);stroke-width:3}
+.tools{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+.tools button{width:44px;height:44px;border-radius:50%;border:0;background:#07150fb3;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tools svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.6}
+.read{display:flex;justify-content:space-between;align-items:baseline;padding:0 20px 16px;font-size:14px;color:var(--soft)}
+.read b{font:500 17px "Hanken Grotesk";color:var(--ink);font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--soft);margin:10px 4px 0}
+
+.dish{padding:26px 0 8px}
+.cat{color:var(--brass);font-size:15px;margin:0 0 6px}
+h1{font:500 clamp(36px,10vw,48px)/1.05 "Bodoni Moda",Didot,serif;margin:0;letter-spacing:-.01em}
+.price{display:flex;align-items:baseline;gap:14px;margin-top:14px}
+.price strong{font:600 28px/1 "Bodoni Moda",serif;font-variant-numeric:lining-nums}
+.price span{color:var(--soft);font-size:15px}
+.desc{color:var(--soft);margin:18px 0 0;max-width:34em}
+h2{font:500 22px/1.2 "Bodoni Moda",serif;margin:34px 0 12px}
+ul.ing{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+ul.ing li{border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:15px}
+.allerg{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;color:var(--soft);font-size:15px}
+.allerg b{color:var(--ink);font-weight:600}
+
+details.studio{margin:40px 0 0;border:1px dashed var(--line);border-radius:18px;padding:0 18px}
+details.studio summary{cursor:pointer;min-height:56px;display:flex;align-items:center;font-weight:600;list-style:none}
+details.studio summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--brass)}
+details.studio[open] summary::after{content:"–"}
+details.studio p{color:var(--soft);margin:0 0 14px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+label.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:var(--ink);color:var(--deep);font-weight:600;cursor:pointer}
+label.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+label.btn input{position:absolute;opacity:0;width:1px;height:1px}
+label.btn:focus-within{outline:2px solid var(--brass);outline-offset:3px}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin:-6px 0 18px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--brass)}
+footer{color:var(--soft);font-size:13px;padding:40px 0 calc(40px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><span class="logo">Le 901<small>Montpellier</small></span><span class="lang">FR</span></div>
+    <nav class="cats" aria-label="Rubriques de la carte">
+      <a href="#">Salades repas</a><a href="#" aria-current="page">Waffles</a><a href="#">Burgers</a><a href="#">Brioches</a><a href="#">Desserts</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stage" id="stage" aria-label="Plat en 360 degrés, faites glisser pour le tourner">
+    <div class="view" id="view"><img id="frame" src="plats/crispy-chicken-waffle/photo.jpg" alt="Crispy Chicken Waffle, photo du plat servi au 901"></div>
+    <div class="tools">
+      <button id="play" type="button" aria-label="Lancer la rotation" hidden><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+      <button id="zoom" type="button" aria-label="Zoomer"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg></button>
+    </div>
+    <svg class="dial" id="dial" viewBox="0 0 400 90" aria-hidden="true"></svg>
+    <div class="read"><span id="hint">Photo de travail en attendant la prise de vue</span><b id="deg"></b></div>
+  </section>
+  <p class="note" id="note">Photo actuelle : petite image issue de la fiche Google du restaurant. Elle sera remplacée par 36 prises nettes faites sur plateau tournant.</p>
+
+  <article class="dish">
+    <p class="cat">Waffles</p>
+    <h1>Crispy Chicken Waffle</h1>
+    <div class="price"><strong>12,90 €</strong><span>prix de la carte papier</span></div>
+    <p class="desc">Une gaufre maison dorée, du poulet croustillant, un œuf au plat et un avocat tranché sur un lit de jeunes pousses.</p>
+
+    <h2>Dans l'assiette</h2>
+    <ul class="ing" id="ing"></ul>
+
+    <p class="allerg"><b>Allergènes.</b> Liste en cours de vérification avec le restaurant. Demandez au serveur en cas d'allergie.</p>
+  </article>
+
+  <details class="studio">
+    <summary>Pour le restaurant : charger la prise de vue</summary>
+    <p>Posez le plat sur un plateau tournant, fond uni, téléphone fixe. Prenez 24 à 36 photos (une tous les 10 à 15°) ou filmez un tour complet de 10 secondes. Chargez-les ici pour voir le rendu tout de suite, sans rien envoyer.</p>
+    <div class="row">
+      <label class="btn">Choisir les photos<input id="pics" type="file" accept="image/*" multiple></label>
+      <label class="btn alt">Choisir une vidéo<input id="vid" type="file" accept="video/*,.mov"></label>
+    </div>
+    <div class="bar" id="bar"><i></i></div>
+    <p id="msg" role="status"></p>
+  </details>
+
+  <footer>Maquette avec un plat en exemple.</footer>
+</main>
+
+<script>
+{
+const DISH = {
+  ing: ["Gaufre maison","Poulet croustillant","Œuf au plat","Avocat tranché","Jeunes pousses","Tomates cerises","Graines"],
+  frames: 36,          // nombre de prises attendues
+  seq: []              // ex. Array.from({length:36},(_,i)=>`plats/crispy-chicken-waffle/360/${String(i+1).padStart(2,'0')}.jpg`)
+};
+const $ = id => document.getElementById(id);
+const stage=$('stage'), view=$('view'), img=$('frame'), dial=$('dial');
+$('ing').innerHTML = DISH.ing.map(t=>`<li>${t}</li>`).join('');
+
+let urls=[], cur=0, pos=0, auto=null;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function drawDial(){
+  const n = urls.length>1 ? urls.length : DISH.frames;
+  const rot = urls.length>1 ? pos/urls.length : 0;
+  let s='';
+  for(let i=0;i<n;i++){
+    const a = (i/n - rot)*Math.PI*2 + Math.PI/2;
+    const x=200+Math.cos(a)*180, y=34+Math.sin(a)*30;
+    const x2=200+Math.cos(a)*192, y2=34+Math.sin(a)*36;
+    const front = Math.sin(a)>0;
+    const isCur = urls.length>1 && i===cur;
+    const op = front ? (.35+.65*Math.sin(a)) : .12;
+    s+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke-width="${front?1.6:1}" opacity="${isCur?1:op.toFixed(2)}" class="${isCur?'cur':front?'on':''}"/>`;
+  }
+  dial.innerHTML=s;
+  $('deg').textContent = urls.length>1 ? `${Math.round(cur*360/urls.length)}°` : '';
+}
+
+function show(p){
+  const n=urls.length; if(n<2) return;
+  pos=((p%n)+n)%n; const i=Math.round(pos)%n;
+  if(i!==cur){cur=i; img.src=urls[i];}
+  drawDial();
+}
+
+function load(list, label){
+  urls=list; cur=-1; pos=0;
+  view.classList.add('seq');
+  list.forEach(u=>{const im=new Image(); im.src=u;});
+  show(0);
+  $('hint').textContent='Faites glisser pour tourner le plat';
+  $('note').textContent=label;
+  $('play').hidden=false;
+  spin(1);
+}
+
+function spin(turns){
+  stop(); if(reduce||urls.length<2) return;
+  const n=urls.length, total=n*turns; let done=0, last=performance.now();
+  const step=t=>{const d=(t-last)/1000*n/4; last=t; done+=d; show(pos+d);
+    auto = done<total||turns===Infinity ? requestAnimationFrame(step) : null;};
+  auto=requestAnimationFrame(step);
+}
+function stop(){ if(auto) cancelAnimationFrame(auto); auto=null; }
+
+// glisser du doigt
+let sx=null, sp=0;
+stage.addEventListener('pointerdown',e=>{ if(e.target.closest('.tools')||urls.length<2) return; stop(); sx=e.clientX; sp=pos; stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove',e=>{ if(sx===null) return; const w=stage.clientWidth; show(sp - (e.clientX-sx)/w*urls.length*0.9); });
+const end=()=>{ sx=null; stage.classList.remove('drag'); };
+stage.addEventListener('pointerup',end); stage.addEventListener('pointercancel',end);
+stage.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft'){stop();show(pos-1)} if(e.key==='ArrowRight'){stop();show(pos+1)} });
+stage.tabIndex=0;
+
+$('zoom').addEventListener('click',()=>{ const z=stage.classList.toggle('zoom'); $('zoom').setAttribute('aria-label',z?'Dézoomer':'Zoomer'); });
+$('play').addEventListener('click',()=>{ auto?stop():spin(Infinity); });
+
+// chargement par le restaurant : photos
+$('pics').addEventListener('change',e=>{
+  const files=[...e.target.files].filter(f=>f.type.startsWith('image/')).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  if(files.length<2){ $('msg').textContent='Choisissez au moins 2 photos, idéalement 24 à 36.'; return; }
+  load(files.map(f=>URL.createObjectURL(f)), `${files.length} prises chargées depuis cet appareil (aperçu, rien n'est envoyé).`);
+  $('msg').textContent=`${files.length} photos chargées. Remontez pour faire tourner le plat.`;
+  stage.scrollIntoView({behavior:reduce?'auto':'smooth'});
+});
+
+// chargement par le restaurant : vidéo d'un tour complet
+$('vid').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const v=document.createElement('video'); v.muted=true; v.playsInline=true; v.preload='auto'; v.src=URL.createObjectURL(f);
+  const msg=$('msg'), bar=$('bar'), fill=bar.firstElementChild;
+  msg.textContent='Lecture de la vidéo…';
+  try{
+    await new Promise((ok,ko)=>{ v.onloadeddata=ok; v.onerror=()=>ko(); });
+    const n=DISH.frames, c=document.createElement('canvas'), k=Math.min(1, 1200/Math.max(v.videoWidth,v.videoHeight));
+    c.width=Math.round(v.videoWidth*k); c.height=Math.round(v.videoHeight*k);
+    const g=c.getContext('2d'), out=[]; bar.style.display='block';
+    for(let i=0;i<n;i++){
+      v.currentTime=Math.min(v.duration-0.05, v.duration*i/n);
+      await new Promise(ok=>v.onseeked=ok);
+      g.drawImage(v,0,0,c.width,c.height);
+      const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));
+      out.push(URL.createObjectURL(b));
+      fill.style.width=`${Math.round((i+1)/n*100)}%`; msg.textContent=`Découpage de la vidéo : ${i+1} / ${n} images`;
+    }
+    bar.style.display='none';
+    load(out, `${n} images tirées de la vidéo « ${f.name} » (aperçu sur cet appareil, rien n'est envoyé).`);
+    msg.textContent='Vidéo découpée. Remontez pour faire tourner le plat.';
+    stage.scrollIntoView({behavior:reduce?'auto':'smooth'});
+  }catch(err){
+    bar.style.display='none';
+    msg.textContent="Ce navigateur ne lit pas cette vidéo. Essayez depuis l'iPhone qui l'a filmée, ou chargez des photos.";
+  }
+});
+
+if(DISH.seq.length>1) load(DISH.seq,'Prise de vue sur plateau tournant.'); else drawDial();
+}
+</script>
+</body>
+</html>
