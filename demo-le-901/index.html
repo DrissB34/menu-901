@@ -178,10 +178,12 @@ const euro = n => n==null ? '<span class="price tbc">prix à confirmer</span>' :
 const line = (n,p,tag='') => `<div class="line"><h3>${esc(n)}${tag}</h3><span class="dots"></span>${euro(p)}</div>`;
 
 const PHOTO = {'Le Classic':'plats/classic.jpg'};
+const SEQ = {'Carrot cake':{dir:'plats/carrot-cake-360/',n:36,cap:'Test 360°'}};
+const fig = (n,attr,cap) => `<figure class="spin"><canvas ${attr} width="1000" height="1000" role="img" aria-label="${esc(n)}, faites glisser pour le faire tourner" tabindex="0"></canvas><figcaption><b><svg viewBox="0 0 24 24"><path d="M3 12a9 4 0 0 0 18 0M21 12a9 4 0 0 0-18 0"/><path d="M18 9l3 3-3 3"/></svg>Faites glisser pour tourner</b><span>${cap}</span></figcaption></figure>`;
 const block = b => b.supp
   ? `<section class="supp" id="${b.id}"><h2>${b.nom}</h2>${b.supp.map(([n,p])=>`<div class="line"><span>${esc(n)}</span><span class="dots"></span>${euro(p)}</div>`).join('')}</section>`
   : `<section id="${b.id}"><div class="band"><h2>${b.nom}</h2>${b.note?`<p>${b.note}</p>`:''}</div>${
-      b.items.map(([n,p,d,list])=>`<div class="item">${PHOTO[n]?`<figure class="spin"><canvas data-src="${PHOTO[n]}" width="1000" height="1000" role="img" aria-label="${esc(n)}, faites glisser pour le faire tourner" tabindex="0"></canvas><figcaption><b><svg viewBox="0 0 24 24"><path d="M3 12a9 4 0 0 0 18 0M21 12a9 4 0 0 0-18 0"/><path d="M18 9l3 3-3 3"/></svg>Faites glisser pour tourner</b><span>Photo d'illustration</span></figcaption></figure>`:''}${line(n,p)}${d?`<p>${esc(d)}</p>`:''}${list?`<ul>${list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}</section>`;
+      b.items.map(([n,p,d,list])=>`<div class="item">${PHOTO[n]?fig(n,`data-src="${PHOTO[n]}"`,"Photo d'illustration"):SEQ[n]?fig(n,`data-seq="${SEQ[n].dir}" data-n="${SEQ[n].n}"`,SEQ[n].cap):""}${line(n,p)}${d?`<p>${esc(d)}</p>`:''}${list?`<ul>${list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}</section>`;
 
 const cover = p => p.cover==='menu'
   ? `<div class="mono" aria-label="Menu, ${p.side.toLowerCase()}"><div class="me" aria-hidden="true"><span>ME</span><span>NU</span></div><div class="side" aria-hidden="true">${p.side}</div></div>`
@@ -281,7 +283,34 @@ function spinner(cv){
   };
   img.src=cv.dataset.src;
 }
-document.querySelectorAll('.spin canvas').forEach(spinner);
+/* Vrai 360° : une suite de prises (24 à 36) faites tout autour du plat. */
+function turntable(cv){
+  const n=+cv.dataset.n, dir=cv.dataset.seq, g=cv.getContext('2d'), fig=cv.closest('.spin');
+  const imgs=[]; let ready=0, f=0, pos=0, v=0, drag=null, raf=0, auto=null;
+  const show=()=>{ const i=((Math.round(pos)%n)+n)%n; if(imgs[i]&&imgs[i].complete){ f=i; g.drawImage(imgs[i],0,0,cv.width,cv.height); } };
+  for(let i=0;i<n;i++){ const im=new Image(); im.onload=()=>{ ready++; if(i===0) show(); if(ready===n) start(); }; im.src=`${dir}${String(i+1).padStart(2,'0')}.jpg`; imgs.push(im); }
+  const loop=t=>{
+    if(auto){ const p=Math.min(1,(t-auto.t0)/3200); pos=auto.p0+n*(p<.5?2*p*p:1-(-2*p+2)**2/2); if(p>=1) auto=null; }
+    else if(!drag){ pos+=v; v*=.95; if(Math.abs(v)<.02) v=0; }
+    show(); raf=(drag||v||auto)?requestAnimationFrame(loop):0;
+  };
+  const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
+  let lx=0, lt=0;
+  cv.addEventListener('pointerdown',e=>{ auto=null; drag={x:e.clientX,p:pos}; v=0; lx=e.clientX; lt=performance.now(); fig.classList.add('used'); kick(); });
+  cv.addEventListener('pointermove',e=>{ if(!drag) return; if(!cv.hasPointerCapture(e.pointerId)) cv.setPointerCapture(e.pointerId);
+    const np=drag.p-(e.clientX-drag.x)/cv.clientWidth*n*1.2; const now=performance.now(); v=(np-pos)/Math.max(1,(now-lt)/16.7); pos=np; lt=now; });
+  const up=()=>{ drag=null; kick(); };
+  cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  cv.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); auto=null; pos+=e.key==='ArrowLeft'?-1:1; fig.classList.add('used'); show(); } });
+  function start(){
+    show();
+    if(reduce) return;
+    const io=new IntersectionObserver(es=>{ if(es[0].isIntersecting){ io.disconnect(); setTimeout(()=>{ if(!drag){ auto={t0:performance.now(),p0:pos}; kick(); } },500); } },{threshold:.6});
+    io.observe(cv);
+  }
+}
+document.querySelectorAll('.spin canvas[data-seq]').forEach(turntable);
+document.querySelectorAll('.spin canvas[data-src]').forEach(spinner);
 }
 </script>
 </body>
