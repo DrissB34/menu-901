@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le 901 menu</title>
+<meta name="claude:search" content="Menu digital d'un restaurant, pensé pour le téléphone, sans photos : côté salé, côté sucré et boissons, avec prix et compositions. Papier crème et vert forêt, grands titres MENU en Didone empilés comme sur la carte papier, bandeaux verts pour chaque rubrique. Ressemble à une carte de brunch ou de café élégante, menu QR code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600;6..96,700&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#f1ecdd;--paper2:#e8e2cf;--green:#1d4535;--green2:#2c5a47;--ink:#1d1f1b;--grey:#55574f;--rule:#1d453540}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:118px;scroll-behavior:smooth}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 Jost,"Futura","Century Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+.w{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+
+/* barre du haut */
+header{position:sticky;top:0;z-index:9;background:var(--paper);border-bottom:1px solid var(--rule);padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}
+.logo{font:700 27px/1 "Bodoni Moda",Didot,serif;color:var(--green);text-decoration:none}
+.tabs{display:flex;border:1px solid var(--green);border-radius:99px;padding:3px}
+.tabs a{min-height:38px;display:flex;align-items:center;padding:0 13px;border-radius:99px;text-decoration:none;font-size:14px;font-weight:500;color:var(--green);white-space:nowrap}
+.tabs a[aria-current]{background:var(--green);color:var(--paper)}
+nav.sub{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;height:46px;align-items:center}
+nav.sub::-webkit-scrollbar{display:none}
+nav.sub a{flex:none;text-decoration:none;font-size:15px;color:var(--grey);padding:12px 0;border-bottom:2px solid transparent}
+nav.sub a[aria-current]{color:var(--green);border-color:var(--green);font-weight:500}
+@media(max-width:380px){.tabs a{padding:0 10px;font-size:13px}.logo{font-size:23px}}
+
+/* ouverture de chaque côté : le monogramme MENU de la carte */
+.cover{padding:clamp(34px,8vw,72px) 0 clamp(26px,5vw,44px)}
+.mono{display:flex;align-items:stretch;gap:clamp(8px,2vw,16px);color:var(--green)}
+.mono .me{font:500 clamp(120px,42vw,220px)/.8 "Bodoni Moda",Didot,serif;letter-spacing:-.02em}
+.mono .me span{display:block}
+.mono .side{writing-mode:vertical-rl;transform:rotate(180deg);font:600 clamp(20px,6.4vw,38px)/1 "Bodoni Moda",serif;letter-spacing:.04em;text-transform:uppercase;align-self:flex-end;padding-top:6px}
+.cover .lead{margin:clamp(22px,5vw,34px) 0 0;max-width:34em;font-size:17px;color:var(--grey)}
+.cover .lead b{color:var(--green);font-weight:600}
+.drinks{font:500 clamp(58px,17vw,120px)/.9 "Bodoni Moda",serif;color:var(--green);text-transform:uppercase;letter-spacing:-.01em;margin:0}
+.script{font:400 clamp(34px,10vw,64px)/1 "Pinyon Script",cursive;color:var(--green);margin:-.12em 0 0 .3em}
+
+/* rubriques */
+.cols{display:grid;gap:0 56px}
+@media(min-width:820px){.cols{grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr)}.cols>.vr{background:var(--rule)}}
+section{padding-bottom:30px}
+.band{background:var(--green);color:var(--paper);padding:12px 16px;margin:0 0 6px;border-radius:2px}
+.band h2{margin:0;font:600 16px/1.2 Jost,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.band p{margin:3px 0 0;font-size:13px;opacity:.85;letter-spacing:.02em}
+.item{padding:16px 0;border-bottom:1px solid var(--rule)}
+.item:last-child{border-bottom:0}
+.line{display:flex;align-items:baseline;gap:12px}
+.line h3{margin:0;font:600 17px/1.3 Jost,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--green)}
+.line .dots{flex:1;border-bottom:1px dotted var(--rule);transform:translateY(-4px)}
+.price{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.price.tbc{font-weight:400;font-size:14px;color:var(--grey);font-style:italic}
+.item p{margin:5px 0 0;color:var(--grey);font-size:15px;max-width:40em}
+.item ul{margin:6px 0 0;padding-left:18px;color:var(--grey);font-size:15px}
+.tag{display:inline-block;margin-left:8px;font:500 12px/1 Jost;letter-spacing:.04em;color:var(--green);border:1px solid var(--green);border-radius:99px;padding:4px 8px;vertical-align:2px;text-transform:none}
+
+/* suppléments : l'encadré de la carte */
+.supp{border:1px solid var(--green);padding:18px 18px 8px;margin:4px 0 30px;background:var(--paper2)}
+.supp h2{margin:0 0 8px;font:600 22px/1.2 "Bodoni Moda",serif;color:var(--green)}
+.supp .line{padding:7px 0}
+.supp .line span:first-child{font-size:15px;text-transform:uppercase;letter-spacing:.04em}
+
+.part{border-top:1px solid var(--green)}
+.part:first-of-type{border-top:0}
+footer{background:var(--green);color:var(--paper);padding:36px 0 calc(36px + env(safe-area-inset-bottom));margin-top:20px}
+footer .logo{color:var(--paper);font-size:34px}
+footer p{margin:10px 0 0;font-size:14px;opacity:.85;max-width:40em}
+footer .sign{margin-top:22px;opacity:.7;font-size:13px}footer .sign a{text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="w">
+    <div class="top">
+      <a class="logo" href="#sale">Le 901</a>
+      <nav class="tabs" aria-label="Parties de la carte">
+        <a href="#sale" data-part="sale">Salé</a><a href="#sucre" data-part="sucre">Sucré</a><a href="#boissons" data-part="boissons">Boissons</a>
+      </nav>
+    </div>
+    <nav class="sub" id="sub" aria-label="Rubriques"></nav>
+  </div>
+</header>
+
+<main id="menu"></main>
+
+<footer>
+  <div class="w">
+    <span class="logo">Le 901</span>
+    <p>Prix TTC en euros. Pour toute allergie ou intolérance, demandez la liste des allergènes au comptoir.</p>
+    <p class="sign">Menu digital <a href="https://www.my-fidcard.fr">My FidCard</a></p>
+  </div>
+</footer>
+
+<script>
+{
+/* La carte du 901, dans l'ordre de la carte papier. Prix null = illisible sur la photo, à confirmer avec le restaurant. */
+const SUPP_SALE = [['Œuf',1.5],['Saumon',null],['Poulet croustillant',null],['Avocat',2],['Bacon',3.5],['Frites',3],['Galette de pomme de terre',2.5]];
+const SUPP_SUCRE = [['Chantilly maison',1],["M&M's",1],['Kinder Bueno ou Nutella',1.5],['Coulis framboise ou mangue',1],["Sirop d'érable",1],['Éclats de spéculoos',1],['Caramel beurre salé',1.5],['Boule de glace',2]];
+
+const PARTS = [
+ {id:'sale', nom:'Salé', cover:'menu', side:'Côté salé',
+  lead:'Salades repas, gaufres salées et burgers, faits maison.',
+  cols:[
+   [{id:'salades', nom:'Salades repas', items:[
+      ['César',13.9,'Jeunes pousses, poulet croustillant, copeaux de parmesan, tomates cerises, croûtons de pain, oignons rouges, sauce César et velours de balsamique.'],
+      ['Cévenole',14.9,'Jeunes pousses, toast de chèvre chaud, miel, jambon de bœuf séché, tomates cerises, oignons rouges, noix, vinaigrette maison.'],
+      ['Burrata',15.9,'Roquette, tomates cerises, burrata, jambon de bœuf séché, pesto, huile de basilic, pignons de pin.']]},
+    {id:'waffles', nom:'Waffle (gaufre)', court:'Waffles', items:[
+      ['Bacon Waffle',12.9,'Gaufre maison, jeunes pousses, avocat tranché, œuf au plat, graines, tomates cerises, bacon de bœuf.'],
+      ['Crispy Chicken Waffle',12.9,'Gaufre maison, jeunes pousses, avocat tranché, œuf au plat, graines, tomates cerises, poulet croustillant.'],
+      ['Smoked Salmon Waffle',14.9,'Gaufre maison, jeunes pousses, avocat tranché, œuf au plat, graines, tomates cerises, saumon fumé.']]}],
+   [{id:'burgers', nom:'Burger', court:'Burgers', note:'Tous les burgers sont disponibles en version végé', items:[
+      ['Le Classic',13.9,'Pain boulanger, steak du boucher (120 g), cheddar, oignons frits, salade, tomates, cornichons, sauce pickles maison. Servi avec frites maison et salade.'],
+      ['Le Honey Chicken',15.9,"Pain boulanger, poulet croustillant, chèvre, miel, roquette, confit d'oignons, sauce moutarde-miel maison. Servi avec frites maison et salade."],
+      ['Le Twin Beef',null,'Pain boulanger, double steak du boucher (2 × 120 g), cheddar, oignons frits, salade, tomate, cornichons, jambon de bœuf, sauce pickles maison. Servi avec frites maison et salade.']]},
+    {id:'supp-sale', nom:'Suppléments', supp:SUPP_SALE}]
+  ]},
+ {id:'sucre', nom:'Sucré', cover:'menu', side:'Côté sucré',
+  lead:'<b>Brioche perdue ou gaufre maison : 9,90 €</b>. Choisissez votre base, puis votre garniture.',
+  cols:[
+   [{id:'brioches', nom:'Brioche perdue ou gaufre maison', court:'Brioches & gaufres', items:[
+      ['Bananachoc',9.9,'Rondelles de banane, Nutella, noisettes torréfiées, pépites de chocolat, chantilly vanille maison.'],
+      ['Tropical Dream',9.9,'Morceaux de mangue, fruit de la passion, copeaux de coco, coulis de mangue, chantilly vanille maison.'],
+      ['Berry',9.9,'Framboises, groseilles, pistaches concassées, coulis de framboise, chantilly vanille maison.'],
+      ['Golden Caramel',9.9,'Pommes caramélisées, amandes effilées torréfiées, caramel beurre salé maison, chantilly vanille maison.'],
+      ['Kinderella',9.9,'Nutella, crème de noisette, Kinder Bueno, pralin, chantilly vanille maison.'],
+      ['Chocolat Dubaï',9.9,'Crème de pistache, kadaïfs, coulis de chocolat au lait, éclats de pistache, chantilly vanille maison.']]}],
+   [{id:'supp-sucre', nom:'Suppléments', supp:SUPP_SUCRE},
+    {id:'vitrine', nom:'Desserts en vitrine', court:'Desserts', note:'Voir disponibilité en vitrine', items:[
+      ['Cookies',4,null,['Caramel beurre salé maison, noix de pécan',"Beurre de cacahuète, M&M's",'Autres parfums selon la vitrine']],
+      ['Red Velvet',5,'Chocolat et cream cheese.'],
+      ['Cake citron pavot',null,'Citron, pavot.'],
+      ['Carrot cake',null,'Carottes, épices, cream cheese.'],
+      ['Brownie',4,'Chocolat noir, noix.']]}]
+  ]},
+ {id:'boissons', nom:'Boissons', cover:'drinks',
+  lead:'Cafés, thés, chocolat, jus et sodas.',
+  cols:[
+   [{id:'cafes', nom:'Espresso-based drinks', court:'Cafés', items:[
+      ['Espresso',1.8,'Un shot de café pur, riche et intense.'],
+      ['Double espresso',3.2,'Un double espresso puissant, riche et corsé.'],
+      ['Americano',1.8,"Un espresso doux allongé à l'eau chaude."],
+      ['Noisette',2,'Un espresso teinté d’un peu de lait doux.'],
+      ['Latte macchiato',4,'Espresso et lait chaud mousseux, sous une légère couche de mousse.'],
+      ['Latte macchiato aromatisé',4.3,'Noisette, vanille, spéculoos, caramel ou popcorn.'],
+      ['Cappuccino',3.8,"Parts égales d'espresso, de lait chaud et de mousse."],
+      ['Café au lait',3.8,'Un espresso allongé mélangé à du lait chaud.']]}],
+   [{id:'sans-cafe', nom:'Non-coffee options', court:'Thés & chocolat', items:[
+      ['Chocolat chaud',3.5,'Un chocolat chaud riche et crémeux.'],
+      ['Chai latte',4.2,"Un mélange d'épices et de lait chaud, chaleureux et réconfortant."],
+      ['The Kusmi Tea',3.5,'Thé vert à la menthe, quatre fruits rouges, vert jasmin, Ceylan OP, Earl Grey ou English Breakfast.']]},
+    {id:'jus', nom:'Soda et jus', court:'Sodas & jus', items:[
+      ['Jus',3,'Pomme, ananas, orange ou fraise.'],
+      ['Tourtel',3,'Citron ou framboise.'],
+      ['Limonade bio',null,'Gingembre ou citron vert.'],
+      ['Soda',null,'Coca-Cola et autres sodas.'],
+      ['Boisson aux fruits',null,'Fuze Tea pêche, Oasis.'],
+      ['San Pellegrino',2,null]]}]
+  ]}
+];
+
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const euro = n => n==null ? '<span class="price tbc">prix à confirmer</span>' : `<span class="price">${n.toFixed(2).replace('.',',')} €</span>`;
+const line = (n,p,tag='') => `<div class="line"><h3>${esc(n)}${tag}</h3><span class="dots"></span>${euro(p)}</div>`;
+
+const block = b => b.supp
+  ? `<section class="supp" id="${b.id}"><h2>${b.nom}</h2>${b.supp.map(([n,p])=>`<div class="line"><span>${esc(n)}</span><span class="dots"></span>${euro(p)}</div>`).join('')}</section>`
+  : `<section id="${b.id}"><div class="band"><h2>${b.nom}</h2>${b.note?`<p>${b.note}</p>`:''}</div>${
+      b.items.map(([n,p,d,list])=>`<div class="item">${line(n,p)}${d?`<p>${esc(d)}</p>`:''}${list?`<ul>${list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}</section>`;
+
+const cover = p => p.cover==='menu'
+  ? `<div class="mono" aria-label="Menu, ${p.side.toLowerCase()}"><div class="me" aria-hidden="true"><span>ME</span><span>NU</span></div><div class="side" aria-hidden="true">${p.side}</div></div>`
+  : `<h1 class="drinks">Boissons</h1><p class="script">Froides &amp; Chaudes</p>`;
+
+document.getElementById('menu').innerHTML = PARTS.map(p=>`
+ <div class="part" id="${p.id}"><div class="w">
+  <div class="cover">${cover(p)}<p class="lead">${p.lead}</p></div>
+  <div class="cols"><div>${p.cols[0].map(block).join('')}</div><div class="vr" aria-hidden="true"></div><div>${p.cols[1].map(block).join('')}</div></div>
+ </div></div>`).join('');
+
+/* sous-menu de la partie en cours + suivi au défilement */
+const sub = document.getElementById('sub');
+const tabs = [...document.querySelectorAll('.tabs a')];
+let curPart = null;
+function setPart(id){
+  if(id===curPart) return; curPart=id;
+  tabs.forEach(a=>a.toggleAttribute('aria-current', a.dataset.part===id));
+  const p = PARTS.find(x=>x.id===id);
+  sub.innerHTML = p.cols.flat().map(b=>`<a href="#${b.id}">${b.supp?"Suppléments":(b.court||b.nom)}</a>`).join("");
+}
+function spy(){
+  const y = scrollY + 130;
+  let part = PARTS[0].id;
+  for(const p of PARTS){ if(document.getElementById(p.id).offsetTop <= y) part=p.id; }
+  setPart(part);
+  let cur=null;
+  for(const a of sub.children){ const t=document.querySelector(a.getAttribute('href')); if(t && t.getBoundingClientRect().top + scrollY <= y) cur=a; }
+  for(const a of sub.children){ const on=a===cur; if(on!==a.hasAttribute('aria-current')){ a.toggleAttribute('aria-current',on); if(on) a.scrollIntoView({inline:'center',block:'nearest'}); } }
+}
+let tick=false;
+addEventListener('scroll',()=>{ if(!tick){ tick=true; requestAnimationFrame(()=>{ spy(); tick=false; }); } },{passive:true});
+addEventListener('resize',spy);
+spy();
+}
+</script>
+</body>
+</html>
